@@ -11,6 +11,8 @@ jobs:
       - name: Add JAKIM provider
         run: python apply_jakim.py
       - uses: microsoft/setup-msbuild@v2
+      - name: Build app
+        run: msbuild AwqatSalaat.WinUI\AwqatSalaat.WinUI.csproj -restore -p:Configuration=Release -p:Platform=x64 -p:UseRidGraph=true
       - name: Build installer
         run: msbuild AwqatSalaat.WinUI.Package\AwqatSalaat.WinUI.Package.wixproj -restore -p:Configuration=Release -p:Platform=x64 -p:UseRidGraph=true
       - uses: actions/upload-artifact@v4
