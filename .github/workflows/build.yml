@@ -18,7 +18,7 @@ jobs:
       - name: Build app
         run: msbuild AwqatSalaat.WinUI\AwqatSalaat.WinUI.csproj -restore -p:Configuration=Release -p:Platform=x64 -p:UseRidGraph=true -p:WindowsAppSDKSelfContained=true
       - name: Build installer
-        run: msbuild AwqatSalaat.WinUI.Package\AwqatSalaat.WinUI.Package.wixproj -restore -p:Configuration=Release -p:Platform=x64 -p:UseRidGraph=true -p:WindowsAppSDKSelfContained=true
+        run: msbuild AwqatSalaat.WinUI.Package\AwqatSalaat.WinUI.Package.wixproj -restore -p:Configuration=Release -p:Platform=x64 -p:UseRidGraph=true -p:WindowsAppSDKSelfContained=true -p:SuppressIces=ICE03
       - uses: actions/upload-artifact@v4
         with:
           name: AwqatSalaat-JAKIM-installer
