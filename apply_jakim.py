@@ -290,3 +290,45 @@ edit('AwqatSalaat.WinUI/Notification/NotificationManager.cs',
      r'AppNotificationManager\.Default\.Register\(LocaleManager\.Default\.Get\("Data\.AppName"\), new Uri\(iconPath\)\);',
      'try { AppNotificationManager.Default.Register(LocaleManager.Default.Get("Data.AppName"), new Uri(iconPath)); }\n'
      '            catch (Exception ex) { Log.Warning(ex, "Register with name and icon failed"); AppNotificationManager.Default.Register(); }')
+
+# --- "Test notification" button (Windows 11 version) ---
+edit('AwqatSalaat.WinUI/Notification/NotificationManager.cs',
+     r'(?m)^(        private static void OnNotificationInvoked)',
+     '        public static bool SendTestToast()\n'
+     '        {\n'
+     '            if (!m_isRegistered) Init();\n\n'
+     '            var notification = new AppNotificationBuilder()\n'
+     '                .SetTag("test")\n'
+     '                .AddText(LocaleManager.Default.Get("Data.AppName"))\n'
+     '                .AddText("Test notification. Notifications are working.")\n'
+     '                .BuildNotification();\n\n'
+     '            AppNotificationManager.Default.Show(notification);\n'
+     '            Log.Information($"Test notification ID: {notification.Id}");\n\n'
+     '            return notification.Id != 0;\n'
+     '        }\n\n'
+     r'\1')
+sub('AwqatSalaat.WinUI/Views/SettingsPanel.xaml',
+    '<ctrl:SettingsItem Header="{mk:I18n Key=UI.Settings.ElapsedPeriod}"',
+    '<ctrl:SettingsItem Header="Test notification" Description="Send a sample Windows notification">\n'
+    '                                <Button Content="Send test" Click="TestNotification_Click" HorizontalAlignment="Left"/>\n'
+    '                            </ctrl:SettingsItem>\n'
+    '                            <ctrl:SettingsItem Header="{mk:I18n Key=UI.Settings.ElapsedPeriod}"')
+sub('AwqatSalaat.WinUI/Views/SettingsPanel.xaml.cs',
+    '        private void OnServiceChanged()',
+    '''        private void TestNotification_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (!Notification.NotificationManager.SendTestToast())
+                {
+                    Helpers.MessageBox.Warning("Windows did not accept the notification.");
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "Test notification failed");
+                Helpers.MessageBox.Warning("Notification test failed: " + ex.Message);
+            }
+        }
+
+        private void OnServiceChanged()''')
