@@ -1,0 +1,20 @@
+name: Build JAKIM installer
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Add JAKIM provider
+        run: python apply_jakim.py
+      - uses: microsoft/setup-msbuild@v2
+      - name: Build installer
+        run: msbuild AwqatSalaat.WinUI.Package\AwqatSalaat.WinUI.Package.wixproj -restore -p:Configuration=Release -p:Platform=x64 -p:UseRidGraph=true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AwqatSalaat-JAKIM-installer
+          path: AwqatSalaat.WinUI.Package/bin/**/*.msi
+          if-no-files-found: error
