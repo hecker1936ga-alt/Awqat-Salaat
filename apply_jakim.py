@@ -266,3 +266,27 @@ for f,setter in [('AwqatSalaat/UI/Views/SettingsPanel.xaml.cs','jakimZoneCombo.S
         }
 
         private void OnServiceChanged()''')
+
+# --- Raise the 30 min / 720 min caps to 1440 (24 h) ---
+import glob, re
+def edit(f, pattern, repl):
+    s = io.open(f, encoding='utf-8', newline='').read()
+    s, n = re.subn(pattern, repl, s)
+    assert n, (f, pattern)
+    io.open(f, 'w', encoding='utf-8', newline='').write(s)
+
+# Elapsed time was stored as a byte (max 255), so widen it
+edit(C+'Properties/Settings.settings', r'System\.Byte', 'System.UInt16')
+edit(C+'Properties/Settings.Designer.cs', r'public byte (\w*Elapsed\w*)', r'public ushort \1')
+edit(C+'Properties/Settings.Designer.cs', r'\(\(byte\)\(this\["(\w*Elapsed\w*)"\]\)\)', r'((ushort)(this["\1"]))')
+edit(C+'Configurations/PrayerConfig.cs', r'\bbyte\b', 'ushort')
+edit(C+'Extensions/PrayerConfigExtensions.cs', r'byte EffectiveElapsedTime', 'ushort EffectiveElapsedTime')
+edit(C+'ViewModels/PrayerTimeViewModel.cs', r'public byte DistanceElapsed', 'public ushort DistanceElapsed')
+for f in ['AwqatSalaat.WinUI/Views/SettingsPanel.xaml', 'AwqatSalaat/UI/Views/SettingsPanel.xaml']:
+    edit(f, r'Maximum="(30|720)"', 'Maximum="1440"')
+
+# --- Notifications: fall back to the simpler registration if the first one fails ---
+edit('AwqatSalaat.WinUI/Notification/NotificationManager.cs',
+     r'AppNotificationManager\.Default\.Register\(LocaleManager\.Default\.Get\("Data\.AppName"\), new Uri\(iconPath\)\);',
+     'try { AppNotificationManager.Default.Register(LocaleManager.Default.Get("Data.AppName"), new Uri(iconPath)); }\n'
+     '            catch (Exception ex) { Log.Warning(ex, "Register with name and icon failed"); AppNotificationManager.Default.Register(); }')
