@@ -332,3 +332,8 @@ sub('AwqatSalaat.WinUI/Views/SettingsPanel.xaml.cs',
         }
 
         private void OnServiceChanged()''')
+
+# --- Long "after prayer" times can leave several prayers "recently entered" at once: show the latest ---
+sub(C+'ViewModels/WidgetViewModel.cs',
+    'Items.SingleOrDefault(i => i.State == PrayerTimeState.EnteredRecently)',
+    'Items.Where(i => i.State == PrayerTimeState.EnteredRecently).OrderByDescending(i => i.Time).FirstOrDefault()')
