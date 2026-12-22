@@ -13,7 +13,7 @@ jobs:
       - name: Fix installer build order
         run: |
           $f = 'AwqatSalaat.WinUI.Package\AwqatSalaat.WinUI.Package.wixproj'
-          (Get-Content $f) -replace '<Target Name="HarvestAppFiles">', '<Target Name="HarvestAppFiles" Condition="''$(ExcludeRestorePackageImports)'' != ''true''">' | Set-Content $f
+          (Get-Content $f) -replace '<Target Name="HarvestAppFiles">', '<Target Name="HarvestAppFiles" Condition="''$(MSBuildRestoreSessionId)'' == ''''">' | Set-Content $f
       - uses: microsoft/setup-msbuild@v2
       - name: Build app
         run: msbuild AwqatSalaat.WinUI\AwqatSalaat.WinUI.csproj -restore -p:Configuration=Release -p:Platform=x64 -p:UseRidGraph=true
